@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AstroGenius WRO Tool</title>
+
+    <meta name="description" content="Struggling with distance measurements in WRO competition? Try SLR Distance Map!">
+    <meta name="keywords" content="WRO,SLR,SLR Robotics,SLR Distance Map,Distance Map,小洛特樂高機器人,樂高補習班,高雄樂高補習班,左營樂高補習班,凹子底樂高補習班,幼兒啟蒙教育,steam教育,創意積木課程,樂高課程">
+    <meta property="og:title" content="SLR Distance Map">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="legorobot.com.tw/SLR-Distance-Map/">
+    <meta property="og:description" content="Struggling with distance measurements in WRO competition? Try SLR Distance Map!">
+    <meta property="og:site_name" content="小洛特樂高機器人">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://placehold.co/32x32/gray/white?text=Favicon" type="image/x-icon">
+    <!-- Adicionando a biblioteca PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+    <!-- Os estilos CSS que estavam em arquivos externos agora estão incluídos aqui -->
+    <style>
+        :root {
+            --primary-color: #f3f4f6;      /* Fundo claro */
+            --secondary-color: #ffffff;   /* Cor dos painéis e cabeçalho */
+            --accent-color: #e74c3c;       /* Cor de destaque (vermelho) */
+            --light-gray: #d1d5db;     /* Cinza claro para bordas */
+            --dark-gray: #9ca3af;      /* Cinza mais escuro para hover */
+            --font-color: #1f2937;         /* Cor da fonte escura */
+            --font-color-light: #ffffff; /* Cor da fonte clara (para botões com fundo escuro) */
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-color);
+            color: var(--font-color);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        header {
+            background-color: var(--secondary-color);
+            padding: 10px 20px;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .logo-title-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-title-container h1 {
+            font-size: 22px;
+            margin: 0;
+            color: var(--font-color);
+        }
+
+        #SLRLogo {
+            height: 50px;
+        }
+
+        .group-btn {
+            background-color: var(--secondary-color);
+            color: var(--font-color);
+            border: 2px solid var(--light-gray);
+            padding: 10px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s, color 0.3s;
+        }
+
+        .group-btn.active,
+        .group-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--font-color-light);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        #center {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 20px;
+            height: calc(100vh - 90px);
+        }
+
+        #main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #map-container {
+            flex-grow: 1;
+            position: relative;
+            background-color: #fff;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            min-height: 0;
+            border: 1px solid var(--light-gray);
+        }
+
+        .map {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .map.active {
+            display: block;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        #center-bar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-shrink: 0;
+            max-height: calc(100vh - 130px);
+            overflow-y: auto;
+        }
+        
+        #calculation-settings, #wheel-setting, #map-settings, #map-actions, #map-upload-section, #action-list-section, #saved-routes-section {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--light-gray);
+        }
+
+        #calculation-settings label, #wheel-setting label, #map-settings label, #map-upload-section label, #action-list-section h3, #saved-routes-section h3 {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        #calculation-settings select, #wheel-setting input, #map-settings input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            background-color: var(--primary-color);
+            color: var(--font-color);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+
+        #map-actions button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: var(--font-color-light);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        #map-actions button:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        #map-upload-section input[type="file"] {
+            width: 100%;
+            color: var(--font-color);
+            font-size: 14px;
+        }
+        
+        #map-upload-section input[type="file"]::file-selector-button {
+            background-color: #3b82f6;
+            color: var(--font-color-light);
+            border: none;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-right: 10px;
+        }
+
+        #map-upload-section input[type="file"]::file-selector-button:hover {
+            background-color: #2563eb;
+        }
+
+        #file-name {
+            display: block;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--dark-gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        #action-list-section h3, #saved-routes-section h3 {
+            margin-top: 0;
+            border-bottom: 1px solid var(--light-gray);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        #action-list, #saved-routes-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            background-color: var(--primary-color);
+        }
+
+        #action-list li, #saved-routes-list li {
+            padding: 8px 12px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        #action-list li:last-child, #saved-routes-list li:last-child {
+            border-bottom: none;
+        }
+        
+        #lineX, #lineY {
+            position: fixed;
+            background-color: rgba(231, 76, 60, 0.7);
+            display: none;
+            pointer-events: none;
+        }
+        #lineX { height: 1px; width: 100vw; }
+        #lineY { width: 1px; height: 100vh; }
+
+        #robot {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(46, 204, 113, 0.8);
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 1);
+        }
+        
+        #saved-routes-list {
+            margin-bottom: 15px;
+        }
+
+        #saved-routes-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #saved-routes-list .load-route-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        #saved-routes-list .load-route-btn:hover {
+            background-color: #229954;
+        }
+
+        .route-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .route-actions button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #save-route-btn {
+            background-color: #2980b9;
+            color: white;
+        }
+        #save-route-btn:hover {
+            background-color: #2471a3;
+        }
+        #save-route-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        #delete-all-routes-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        #delete-all-routes-btn:hover {
+            background-color: #c0392b;
+        }
+
+    </style>
+</head>
+
+<body>
+    <header class="flex-row" id="header">
+        <div class="logo-title-container">
+            <img src="https://i.imgur.com/KNXbD9H.png" alt="AstroGenius Logo" id="SLRLogo">
+            <h1>AstroGenius WRO Tool</h1>
+        </div>
+        <div class="header-in" id="btn-container">
+            <button class="group-btn active" id="btn-elementary">Map</button>
+        </div>
+    </header>
+
+    <div id="center">
+        <div id="main-content">
+            <div id="map-container">
+                <img src="https://placehold.co/1200x600/eeeeee/cccccc?text=Map" alt="Map" class="map active" id="elementary-map">
+                <canvas id="canvas"></canvas>
+            </div>
+        </div>
+
+        <div id="center-bar">
+             <!-- Seção da lista de ações -->
+            <div id="action-list-section">
+                <h3>Plano de Rota</h3>
+                <ul id="action-list">
+                    <li>Clique no mapa para começar</li>
+                </ul>
+            </div>
+             <!-- Seletor de modo de cálculo -->
+            <div id="calculation-settings">
+                <label for="calculation-mode">Modo de Cálculo</label>
+                <select id="calculation-mode">
+                    <option value="distance">Distância (mm)</option>
+                    <option value="rotations">Rotações</option>
+                </select>
+            </div>
+            <div id="wheel-setting">
+                <label for="Wheel-Diameter">Diâmetro da Roda (mm)</label>
+                <input type="text" id="Wheel-Diameter" value="62.4">
+            </div>
+            <div id="map-settings">
+                <label for="map-width">Largura Real do Mapa (mm)</label>
+                <input type="text" id="map-width" value="2362">
+            </div>
+            <div id="map-actions">
+                <button onclick="resetMap()">Resetar Mapa</button>
+            </div>
+             <!-- Seção para upload de mapa -->
+            <div id="map-upload-section">
+                <label for="map-upload">Carregar Mapa</label>
+                <input type="file" id="map-upload" accept="image/*,.pdf">
+                <span id="file-name">Nenhum arquivo selecionado</span>
+            </div>
+             <!-- Nova seção para rotas salvas -->
+            <div id="saved-routes-section">
+                <h3>Rotas Salvas</h3>
+                <ul id="saved-routes-list">
+                    <li>Nenhuma rota salva.</li>
+                </ul>
+                <div class="route-actions">
+                    <button id="save-route-btn">Salvar Rota Atual</button>
+                    <button id="delete-all-routes-btn">Excluir Todas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estes elementos são controlados pelo JavaScript para a mira e o marcador do robô -->
+    <div id="lineX"></div>
+    <div id="lineY"></div>
+    <div id="robot"></div>
+
+    <script>
+        // Configura o "worker" para a biblioteca PDF.js
+        if (window.pdfjsLib) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js`;
+        }
+        
+        // --- LÓGICA DE TROCA DE MAPA ---
+        const mapButtons = document.querySelectorAll('.group-btn');
+        const maps = document.querySelectorAll('.map');
+
+        mapButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                mapButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const targetId = button.id.replace('btn-', '') + '-map';
+                
+                maps.forEach(map => {
+                    map.classList.toggle('active', map.id === targetId);
+                });
+                
+                resetMap(); // Reseta o mapa ao trocar
+            });
+        });
+
+        // --- LÓGICA DE DESENHO E DISTÂNCIA NO CANVAS ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const mapContainer = document.getElementById('map-container');
+        
+        const lineX = document.getElementById('lineX');
+        const lineY = document.getElementById('lineY');
+        const robot = document.getElementById('robot');
+        const mapWidthInput = document.getElementById('map-width'); 
+        const actionList = document.getElementById('action-list');
+        const calculationModeSelect = document.getElementById('calculation-mode');
+        const wheelDiameterInput = document.getElementById('Wheel-Diameter');
+        
+        let points = [];
+        let mousePos = null;
+
+        function resizeCanvas() {
+            canvas.width = mapContainer.clientWidth;
+            canvas.height = mapContainer.clientHeight;
+            draw(); 
+        }
+        
+        function updateActionList() {
+             const saveRouteBtn = document.getElementById('save-route-btn');
+             actionList.innerHTML = '';
+
+             if (points.length < 2) {
+                 actionList.innerHTML = '<li>Clique no mapa para começar</li>';
+                 if(points.length === 1) {
+                    actionList.innerHTML = '<li>Clique em um segundo ponto</li>';
+                 }
+                 saveRouteBtn.disabled = true;
+                 return;
+             }
+             saveRouteBtn.disabled = false;
+             
+             const realMapWidthMm = parseFloat(mapWidthInput.value) || 2362;
+             const scale = realMapWidthMm / canvas.width;
+             let stepCounter = 1;
+
+             for (let i = 0; i < points.length - 1; i++) {
+                const p1 = points[i];
+                const p2 = points[i+1];
+
+                const distancePx = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+                const distanceMm = distancePx * scale;
+                
+                if (i > 0) {
+                    const p0 = points[i - 1];
+                    const prevAngleRad = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+                    const currentAngleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                    let angleDiffRad = currentAngleRad - prevAngleRad;
+                    while (angleDiffRad <= -Math.PI) angleDiffRad += 2 * Math.PI;
+                    while (angleDiffRad > Math.PI) angleDiffRad -= 2 * Math.PI;
+                    const angleDeg = angleDiffRad * (180 / Math.PI);
+                    
+                    const liTurn = document.createElement('li');
+                    liTurn.textContent = `${stepCounter++}. Virar ${angleDeg.toFixed(1)}°`;
+                    actionList.appendChild(liTurn);
+                }
+                
+                let displayValue, unit;
+                if (calculationModeSelect.value === 'rotations') {
+                    const wheelDiameter = parseFloat(wheelDiameterInput.value) || 1;
+                    const circumference = wheelDiameter * Math.PI;
+                    const rotations = distanceMm / circumference;
+                    displayValue = rotations.toFixed(2);
+                    unit = 'rotações';
+                } else {
+                    displayValue = distanceMm.toFixed(1);
+                    unit = 'mm';
+                }
+
+                const liMove = document.createElement('li');
+                liMove.textContent = `${stepCounter++}. Andar ${displayValue} ${unit}`;
+                actionList.appendChild(liMove);
+             }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            updateActionList();
+
+            if (points.length < 1) return;
+
+            // Desenha os pontos
+            points.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+            });
+
+            // Desenha linhas, distâncias e ângulos
+            if (points.length > 1) {
+                for(let i = 0; i < points.length -1; i++) {
+                    const p0 = i > 0 ? points[i - 1] : null;
+                    drawSegmentAndLabel(points[i], points[i+1], p0);
+                }
+            }
+
+            // Desenha a pré-visualização em tempo real
+            if (mousePos && points.length > 0) {
+                const lastPoint = points[points.length - 1];
+                const secondLastPoint = points.length > 1 ? points[points.length - 2] : null;
+                drawSegmentAndLabel(lastPoint, mousePos, secondLastPoint, true);
+
+                // Desenha linhas de eixo de pré-visualização
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(231, 76, 60, 0.6)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, mousePos.y);
+                ctx.lineTo(canvas.width, mousePos.y);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(mousePos.x, 0);
+                ctx.lineTo(mousePos.x, canvas.height);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function drawSegmentAndLabel(p1, p2, prevPoint, isPreview = false) {
+            const realMapWidthMm = parseFloat(mapWidthInput.value) || 2362;
+            const scale = realMapWidthMm / canvas.width;
+
+            // Desenha a linha
+            ctx.save();
+            ctx.beginPath();
+            if (isPreview) {
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = '#e74c3c';
+            } else {
+                ctx.strokeStyle = '#2c3e50';
+            }
+            ctx.lineWidth = 2;
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+
+            const distancePx = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+            const distanceMm = distancePx * scale;
+            
+            let angleDeg;
+            if (!prevPoint) { // Primeiro segmento
+                const angleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                angleDeg = angleRad * (180 / Math.PI);
+            } else { // Segmentos subsequentes
+                const prevAngleRad = Math.atan2(p1.y - prevPoint.y, p1.x - prevPoint.x);
+                const currentAngleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                let angleDiffRad = currentAngleRad - prevAngleRad;
+                while (angleDiffRad <= -Math.PI) angleDiffRad += 2 * Math.PI;
+                while (angleDiffRad > Math.PI) angleDiffRad -= 2 * Math.PI;
+                angleDeg = angleDiffRad * (180 / Math.PI);
+            }
+            
+            let displayValue, unit;
+            if (calculationModeSelect.value === 'rotations') {
+                const wheelDiameter = parseFloat(wheelDiameterInput.value) || 1;
+                const circumference = wheelDiameter * Math.PI;
+                const rotations = distanceMm / circumference;
+                displayValue = rotations.toFixed(2);
+                unit = 'rotações';
+            } else {
+                displayValue = distanceMm.toFixed(1);
+                unit = 'mm';
+            }
+
+            const midX = (p1.x + p2.x) / 2;
+            const midY = (p1.y + p2.y) / 2;
+            const text = `${displayValue} ${unit}  |  ${angleDeg.toFixed(1)}°`;
+
+            ctx.font = 'bold 14px Arial';
+            const textMetrics = ctx.measureText(text);
+            const textWidth = textMetrics.width;
+            const textHeight = 14; 
+            
+            ctx.save();
+            ctx.translate(midX, midY);
+            const angleRadForRotation = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            let angleForTextRotation = angleRadForRotation;
+            if (angleForTextRotation < -Math.PI / 2 || angleForTextRotation > Math.PI / 2) {
+                angleForTextRotation += Math.PI;
+            }
+            ctx.rotate(angleForTextRotation);
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fillRect(-textWidth / 2 - 5, -textHeight / 2 - 5, textWidth + 10, textHeight + 10);
+            
+            ctx.fillStyle = '#2c3e50';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 0, 0);
+            
+            ctx.restore();
+        }
+        
+        function resetMap() {
+            points = [];
+            mousePos = null;
+            robot.style.display = 'none';
+            draw(); 
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            points.push({ x, y });
+            draw();
+            robot.style.left = e.clientX + 'px';
+            robot.style.top = e.clientY + 'px';
+            robot.style.display = 'block';
+        });
+
+        mapContainer.addEventListener('mousemove', (e) => {
+            lineX.style.display = 'block';
+            lineY.style.display = 'block';
+            lineX.style.top = e.clientY + 'px';
+            lineY.style.left = e.clientX + 'px';
+            const rect = canvas.getBoundingClientRect();
+            mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            if (points.length > 0) {
+                draw();
+            }
+        });
+
+        mapContainer.addEventListener('mouseleave', () => {
+            lineX.style.display = 'none';
+            lineY.style.display = 'none';
+            mousePos = null;
+            draw();
+        });
+
+        // --- LÓGICA DE UPLOAD DE MAPA ---
+        const mapUploadInput = document.getElementById('map-upload');
+        const fileNameSpan = document.getElementById('file-name');
+
+        mapUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const activeMapImage = document.querySelector('.map.active');
+            if (!activeMapImage) return;
+            resetMap();
+
+            if (file.type === "application/pdf" && window.pdfjsLib) {
+                fileNameSpan.textContent = `Carregando ${file.name}...`;
+                const fileReader = new FileReader();
+                fileReader.onload = function() {
+                    const typedarray = new Uint8Array(this.result);
+                    pdfjsLib.getDocument(typedarray).promise.then(pdf => pdf.getPage(1))
+                    .then(page => {
+                        const viewport = page.getViewport({ scale: 2.0 });
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.height = viewport.height;
+                        tempCanvas.width = viewport.width;
+                        const renderContext = { canvasContext: tempCanvas.getContext('2d'), viewport: viewport };
+                        return page.render(renderContext).promise.then(() => tempCanvas);
+                    }).then(tempCanvas => {
+                        activeMapImage.src = tempCanvas.toDataURL('image/png');
+                        fileNameSpan.textContent = file.name;
+                    }).catch(err => {
+                        console.error('Erro ao renderizar PDF:', err);
+                        fileNameSpan.textContent = 'Erro ao carregar PDF.';
+                    });
+                };
+                fileReader.readAsArrayBuffer(file);
+            } else if (file.type.startsWith('image/')) {
+                activeMapImage.src = URL.createObjectURL(file);
+                fileNameSpan.textContent = file.name;
+            } else {
+                fileNameSpan.textContent = 'Tipo de arquivo não suportado.';
+            }
+        });
+        
+        // --- LÓGICA DE GERENCIAMENTO DE ROTAS (SALVAR/CARREGAR/EXCLUIR) ---
+        const saveRouteBtn = document.getElementById('save-route-btn');
+        const deleteAllRoutesBtn = document.getElementById('delete-all-routes-btn');
+        const savedRoutesList = document.getElementById('saved-routes-list');
+
+        function getSavedRoutes() {
+            return JSON.parse(localStorage.getItem('astrogenius_saved_routes')) || [];
+        }
+
+        function saveRoutes(routes) {
+            localStorage.setItem('astrogenius_saved_routes', JSON.stringify(routes));
+        }
+
+        function displaySavedRoutes() {
+            const routes = getSavedRoutes();
+            savedRoutesList.innerHTML = '';
+
+            if (routes.length === 0) {
+                savedRoutesList.innerHTML = '<li>Nenhuma rota salva.</li>';
+                return;
+            }
+
+            routes.forEach((route, index) => {
+                const li = document.createElement('li');
+                const span = document.createElement('span');
+                span.textContent = route.name;
+                li.appendChild(span);
+
+                const loadBtn = document.createElement('button');
+                loadBtn.textContent = 'Carregar';
+                loadBtn.className = 'load-route-btn';
+                loadBtn.onclick = () => loadRoute(index);
+                li.appendChild(loadBtn);
+
+                savedRoutesList.appendChild(li);
+            });
+        }
+
+        function saveCurrentRoute() {
+            if (points.length < 2) return;
+            const routes = getSavedRoutes();
+            const newRoute = {
+                name: `Rota ${new Date().toLocaleString('pt-BR')}`,
+                points: points,
+                mapWidth: mapWidthInput.value,
+                wheelDiameter: wheelDiameterInput.value,
+                calculationMode: calculationModeSelect.value
+            };
+            routes.push(newRoute);
+            saveRoutes(routes);
+            displaySavedRoutes();
+        }
+
+        function loadRoute(index) {
+            const routes = getSavedRoutes();
+            if (routes[index]) {
+                const route = routes[index];
+                points = route.points;
+                mapWidthInput.value = route.mapWidth;
+                wheelDiameterInput.value = route.wheelDiameter;
+                calculationModeSelect.value = route.calculationMode;
+                
+                if (points.length > 0) {
+                    const lastPoint = points[points.length - 1];
+                    const rect = canvas.getBoundingClientRect();
+                    robot.style.left = (rect.left + lastPoint.x) + 'px';
+                    robot.style.top = (rect.top + lastPoint.y) + 'px';
+                    robot.style.display = 'block';
+                } else {
+                    robot.style.display = 'none';
+                }
+                draw();
+            }
+        }
+
+        function deleteAllSavedRoutes() {
+            localStorage.removeItem('astrogenius_saved_routes');
+            displaySavedRoutes();
+        }
+
+        saveRouteBtn.addEventListener('click', saveCurrentRoute);
+        deleteAllRoutesBtn.addEventListener('click', deleteAllSavedRoutes);
+
+
+        // --- CONFIGURAÇÃO INICIAL E LISTENERS ---
+        calculationModeSelect.addEventListener('change', draw);
+        wheelDiameterInput.addEventListener('input', draw);
+        mapWidthInput.addEventListener('input', draw);
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Chamadas iniciais
+        resizeCanvas();
+        displaySavedRoutes();
+
+    </script>
+</body>
+
+</html>
+
