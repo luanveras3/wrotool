@@ -420,6 +420,69 @@
             color: var(--space);
         }
 
+        /* Field mats */
+        .official-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+        #season-select {
+            height: 42px;
+            padding: 0 10px;
+            border-radius: var(--radius-s);
+            border: 1px solid var(--hull-line);
+            background: var(--hull);
+            color: var(--ice);
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .segmented.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .segmented.three button { padding: 0 4px; }
+        .btn-wide { width: 100%; }
+        .note {
+            margin: 10px 0 0;
+            padding: 10px 12px;
+            border-radius: var(--radius-s);
+            background: rgba(245, 183, 0, .1);
+            border: 1px solid rgba(245, 183, 0, .35);
+            color: var(--ice);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .note a, .note .inline-link { color: var(--star); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+        #my-mats { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; }
+        #my-mats li { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--hull-line); }
+        #my-mats li:first-child { border-top: none; }
+        #my-mats li.empty { color: var(--steel); font-size: 13px; padding: 6px 0; border: none; }
+        .mat-open {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            height: 38px;
+            padding: 0 8px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--ice);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mat-open:hover { background: var(--hull); }
+        #my-mats li.current .mat-open { color: var(--star); font-weight: 600; }
+        #my-mats li.current .mat-open::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--star); margin-right: 8px; vertical-align: middle; }
+        .mat-delete {
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            border: none; border-radius: 4px;
+            background: transparent;
+            color: var(--steel);
+            cursor: pointer;
+            display: grid; place-items: center;
+        }
+        .mat-delete:hover { color: var(--danger); background: var(--hull); }
+        .mat-delete svg { width: 16px; height: 16px; }
+
         /* Saved routes */
         #saved-routes-list {
             list-style: none;
@@ -552,6 +615,34 @@
                 <ul id="action-list">
                     <li class="empty">Click on the map to start</li>
                 </ul>
+            </section>
+
+            <!-- Field mats -->
+            <section class="panel" id="mats-section">
+                <h3>Field mats</h3>
+                <div class="field">
+                    <span class="field-label">Official WRO RoboMission mats</span>
+                    <div class="segmented three" id="category-picker" role="group" aria-label="Age group">
+                        <button type="button" data-cat="Elementary" aria-pressed="true">Elementary</button>
+                        <button type="button" data-cat="Junior" aria-pressed="false">Junior</button>
+                        <button type="button" data-cat="Senior" aria-pressed="false">Senior</button>
+                    </div>
+                    <div class="official-row">
+                        <select id="season-select" aria-label="Season">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                        <button class="btn btn-wide" id="load-official-btn" type="button">Open Elementary 2026 mat</button>
+                    </div>
+                    <p class="note" id="official-note" hidden></p>
+                </div>
+                <div class="field">
+                    <span class="field-label">My mats, saved on this device</span>
+                    <ul id="my-mats">
+                        <li class="empty">Maps you load are saved here and work offline.</li>
+                    </ul>
+                </div>
             </section>
 
             <!-- Robot and map setup -->
@@ -887,24 +978,46 @@
             draw();
         });
 
-        // --- MAP UPLOAD ---
+        // --- MAPS: LOADING, OFFICIAL WRO MATS AND "MY MATS" LIBRARY ---
         const mapUploadInput = document.getElementById('map-upload');
         const fileNameSpan = document.getElementById('file-name');
 
-        function showMap(src) {
-            mapImage.onload = () => {
-                mapImage.classList.add('loaded');
-                emptyState.classList.add('hidden');
-                resizeCanvas();
-            };
-            mapImage.src = src;
-        }
-
         const PDFJS_LIB = 'vendor/pdf.min.js';
         const PDFJS_WORKER = 'vendor/pdf.worker.min.js';
-        // Largest side of the rendered map. Phones (iOS especially) refuse very large
+        // Largest side of the stored map. Phones (iOS especially) refuse very large
         // canvases, and official WRO mats are full-size PDFs.
         const MAX_MAP_PX = 4096;
+        const WRO_MAT_WIDTH_MM = 2362;
+
+        // Links point to the official files on the WRO Association website.
+        // The tool never hosts copies of them.
+        const WRO_UPLOADS = 'https://wro-association.org/wp-content/uploads/';
+        const OFFICIAL_MATS = {
+            '2026': {
+                page: 'https://wro-association.org/competition/2026-season/',
+                files: {
+                    Elementary: 'WRO-2026-GameMat-Elementary-Printing-File.pdf',
+                    Junior: 'WRO-2026-GameMat-Junior-Printing-File.pdf',
+                    Senior: 'WRO-2026-GameMat-Senior-Printing-File.pdf'
+                }
+            },
+            '2025': {
+                page: 'https://wro-association.org/competition/2025-season/',
+                files: {
+                    Elementary: 'WRO-2025-GameMat-Elementary2025-Printing-File.pdf',
+                    Junior: 'WRO-2025-GameMat-Junior2025-Printing-File.pdf',
+                    Senior: 'WRO-2025-GameMat-Senior2025-Printing-File.pdf'
+                }
+            },
+            '2024': {
+                // WRO only publishes 2024 as one package with every document
+                package: WRO_UPLOADS + '2024-Tuerkiye.zip',
+                page: 'https://wro-association.org/competition/previous-challenges/'
+            }
+        };
+
+        let currentMat = null;     // { id, name } of the map on screen
+        let pendingMatName = null; // name for the next uploaded file (after an official download)
 
         function loadScript(src) {
             return new Promise((resolve, reject) => {
@@ -923,7 +1036,17 @@
             return mainThreadWorker;
         }
 
-        async function renderPdfFirstPage(bytes) {
+        function newCanvas(w, h) {
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.floor(w));
+            c.height = Math.max(1, Math.floor(h));
+            const cx = c.getContext('2d');
+            cx.fillStyle = '#ffffff';
+            cx.fillRect(0, 0, c.width, c.height);
+            return c;
+        }
+
+        async function pdfToCanvas(bytes) {
             if (!window.pdfjsLib) await loadScript(PDFJS_LIB);
             pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
 
@@ -940,44 +1063,234 @@
             const base = page.getViewport({ scale: 1 });
             const scale = Math.min(2, MAX_MAP_PX / Math.max(base.width, base.height));
             const viewport = page.getViewport({ scale });
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = Math.floor(viewport.width);
-            tempCanvas.height = Math.floor(viewport.height);
-            const tctx = tempCanvas.getContext('2d');
-            tctx.fillStyle = '#ffffff';
-            tctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-            await page.render({ canvasContext: tctx, viewport }).promise;
-            return tempCanvas.toDataURL('image/jpeg', 0.92);
+            const c = newCanvas(viewport.width, viewport.height);
+            await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+            return c;
         }
 
-        mapUploadInput.addEventListener('change', (e) => {
+        function imageToCanvas(blob) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    const fit = Math.min(1, MAX_MAP_PX / Math.max(img.naturalWidth, img.naturalHeight));
+                    const c = newCanvas(img.naturalWidth * fit, img.naturalHeight * fit);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(url);
+                    resolve(c);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Unreadable image')); };
+                img.src = url;
+            });
+        }
+
+        function canvasToBlob(c) {
+            return new Promise((resolve, reject) => c.toBlob(b => b ? resolve(b) : reject(new Error('Could not encode map')), 'image/jpeg', 0.9));
+        }
+
+        // ----- "My mats": maps saved on this device (IndexedDB), available offline -----
+        const DB_NAME = 'astrogenius-wrotool';
+        let dbPromise = null;
+        function openDb() {
+            if (!dbPromise) {
+                dbPromise = new Promise((resolve, reject) => {
+                    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = () => req.result.createObjectStore('mats', { keyPath: 'id' });
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+            return dbPromise;
+        }
+        async function dbCall(mode, fn) {
+            const db = await openDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('mats', mode);
+                const req = fn(tx.objectStore('mats'));
+                tx.oncomplete = () => resolve(req && req.result);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        const listMats = () => dbCall('readonly', s => s.getAll()).catch(() => []);
+        const getMat = (id) => dbCall('readonly', s => s.get(id)).catch(() => null);
+        const putMat = (mat) => dbCall('readwrite', s => s.put(mat));
+        const removeMat = (id) => dbCall('readwrite', s => s.delete(id));
+
+        function matIdFor(name) {
+            return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'map';
+        }
+
+        function rememberLastMat(id) {
+            try { localStorage.setItem('astrogenius_last_mat', id); } catch (e) {}
+        }
+
+        let mapObjectUrl = null;
+        function showMap(src) {
+            return new Promise((resolve) => {
+                mapImage.onload = () => {
+                    mapImage.classList.add('loaded');
+                    emptyState.classList.add('hidden');
+                    resizeCanvas();
+                    resolve();
+                };
+                mapImage.onerror = () => resolve();
+                mapImage.src = src;
+            });
+        }
+
+        async function showMatRecord(mat) {
+            if (mapObjectUrl) URL.revokeObjectURL(mapObjectUrl);
+            mapObjectUrl = URL.createObjectURL(mat.blob);
+            currentMat = { id: mat.id, name: mat.name };
+            if (mat.widthMm) mapWidthInput.value = mat.widthMm;
+            fileNameSpan.textContent = mat.name;
+            rememberLastMat(mat.id);
+            await showMap(mapObjectUrl);
+            displayMyMats();
+        }
+
+        // Turn a canvas into a saved mat and put it on screen
+        async function addAndShowMat(canvasEl, name, widthMm) {
+            const blob = await canvasToBlob(canvasEl);
+            const mat = { id: matIdFor(name), name, blob, widthMm: widthMm || null, addedAt: Date.now() };
+            try { await putMat(mat); } catch (e) { console.warn('Map not saved on this device:', e); }
+            await showMatRecord(mat);
+        }
+
+        async function openMat(id, keepRoute) {
+            const mat = await getMat(id);
+            if (!mat) return false;
+            if (!keepRoute) resetMap();
+            await showMatRecord(mat);
+            return true;
+        }
+
+        // ----- Uploading a file -----
+        mapUploadInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
+            e.target.value = '';
             if (!file) return;
-            resetMap();
 
             const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
             const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
-
-            if (isPdf) {
-                fileNameSpan.textContent = `Loading ${file.name}...`;
-                file.arrayBuffer()
-                    .then(buffer => renderPdfFirstPage(new Uint8Array(buffer)))
-                    .then(dataUrl => {
-                        showMap(dataUrl);
-                        fileNameSpan.textContent = file.name;
-                    })
-                    .catch(err => {
-                        console.error('Error rendering PDF:', err);
-                        fileNameSpan.textContent = 'Could not read this PDF. Try exporting the map as PNG.';
-                    });
-            } else if (isImage) {
-                showMap(URL.createObjectURL(file));
-                fileNameSpan.textContent = file.name;
-            } else {
+            if (!isPdf && !isImage) {
                 fileNameSpan.textContent = 'Use a PNG, JPG or PDF map.';
+                return;
             }
-            e.target.value = '';
+
+            const name = pendingMatName || file.name.replace(/\.[^.]+$/, '');
+            const widthMm = pendingMatName ? WRO_MAT_WIDTH_MM : null;
+            pendingMatName = null;
+            setOfficialNote('');
+            resetMap();
+            fileNameSpan.textContent = `Loading ${file.name}...`;
+            try {
+                const c = isPdf ? await pdfToCanvas(new Uint8Array(await file.arrayBuffer())) : await imageToCanvas(file);
+                await addAndShowMat(c, name, widthMm);
+            } catch (err) {
+                console.error('Error loading map:', err);
+                fileNameSpan.textContent = isPdf ? 'Could not read this PDF. Try exporting the map as PNG.' : 'Could not read this image.';
+            }
         });
+
+        // ----- Official WRO mats -----
+        const seasonSelect = document.getElementById('season-select');
+        const categoryButtons = document.querySelectorAll('#category-picker button');
+        const loadOfficialBtn = document.getElementById('load-official-btn');
+        const officialNote = document.getElementById('official-note');
+        let selectedCategory = 'Elementary';
+
+        function setOfficialNote(html) {
+            officialNote.innerHTML = html;
+            officialNote.hidden = !html;
+        }
+
+        function officialName() {
+            return `${selectedCategory} ${seasonSelect.value}`;
+        }
+
+        function syncOfficialPicker() {
+            categoryButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === selectedCategory)));
+            loadOfficialBtn.textContent = `Open ${officialName()}`;
+            setOfficialNote('');
+        }
+
+        categoryButtons.forEach(btn => btn.addEventListener('click', () => {
+            selectedCategory = btn.dataset.cat;
+            syncOfficialPicker();
+        }));
+        seasonSelect.addEventListener('change', syncOfficialPicker);
+
+        loadOfficialBtn.addEventListener('click', async () => {
+            const season = OFFICIAL_MATS[seasonSelect.value];
+            const name = officialName();
+            setOfficialNote('');
+
+            // Already saved on this device: open it, works offline
+            if (await openMat(matIdFor(name))) {
+                mapWidthInput.value = WRO_MAT_WIDTH_MM;
+                draw();
+                return;
+            }
+
+            if (!season.files) {
+                pendingMatName = name;
+                setOfficialNote(`WRO publishes ${seasonSelect.value} as one package. <a href="${season.package}" target="_blank" rel="noopener">Download it from WRO</a>, unzip it, then choose the ${selectedCategory} mat PDF with <label for="map-upload" class="inline-link">Load map</label>. It will be saved here as “${name}”.`);
+                return;
+            }
+
+            const url = WRO_UPLOADS + season.files[selectedCategory];
+            loadOfficialBtn.disabled = true;
+            fileNameSpan.textContent = `Downloading ${name} from WRO...`;
+            try {
+                const res = await fetch(url, { mode: 'cors' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                resetMap();
+                const c = await pdfToCanvas(new Uint8Array(await res.arrayBuffer()));
+                await addAndShowMat(c, name, WRO_MAT_WIDTH_MM);
+            } catch (err) {
+                // Most browsers block reading files from another website directly
+                console.warn('Direct download blocked:', err);
+                pendingMatName = name;
+                fileNameSpan.textContent = currentMat ? currentMat.name : 'No file selected';
+                setOfficialNote(`<a href="${url}" target="_blank" rel="noopener">Download the official PDF from WRO</a>, then choose it with <label for="map-upload" class="inline-link">Load map</label>. It will be saved here as “${name}” and open offline next time.`);
+            } finally {
+                loadOfficialBtn.disabled = false;
+            }
+        });
+
+        // ----- "My mats" list -----
+        const myMatsList = document.getElementById('my-mats');
+        async function displayMyMats() {
+            const mats = (await listMats()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+            myMatsList.innerHTML = '';
+            if (mats.length === 0) {
+                myMatsList.innerHTML = '<li class="empty">Maps you load are saved here and work offline.</li>';
+                return;
+            }
+            mats.forEach(mat => {
+                const li = document.createElement('li');
+                if (currentMat && currentMat.id === mat.id) li.className = 'current';
+
+                const open = document.createElement('button');
+                open.type = 'button';
+                open.className = 'mat-open';
+                open.textContent = mat.name;
+                open.title = `Open ${mat.name}`;
+                open.onclick = () => openMat(mat.id);
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'mat-delete';
+                del.setAttribute('aria-label', `Remove ${mat.name} from this device`);
+                del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+                del.onclick = async () => { await removeMat(mat.id); displayMyMats(); };
+
+                li.append(open, del);
+                myMatsList.appendChild(li);
+            });
+        }
 
         // --- CALCULATION MODE (segmented control) ---
         const modeButtons = document.querySelectorAll('.segmented button');
@@ -1019,7 +1332,8 @@
             routes.forEach((route, index) => {
                 const li = document.createElement('li');
                 const span = document.createElement('span');
-                span.textContent = route.name;
+                span.textContent = route.mapName ? `${route.mapName}: ${route.name.replace(/^Route /, '')}` : route.name;
+                span.title = span.textContent;
                 li.appendChild(span);
 
                 const loadBtn = document.createElement('button');
@@ -1039,6 +1353,8 @@
             routes.push({
                 name: `Route ${new Date().toLocaleString('en-US')}`,
                 version: 2,
+                mapId: currentMat ? currentMat.id : null,
+                mapName: currentMat ? currentMat.name : null,
                 points: points,
                 mapWidth: mapWidthInput.value,
                 wheelDiameter: wheelDiameterInput.value,
@@ -1048,9 +1364,13 @@
             displaySavedRoutes();
         }
 
-        function loadRoute(index) {
+        async function loadRoute(index) {
             const route = getSavedRoutes()[index];
             if (!route) return;
+            // Switch to the mat the route was drawn on, if it is saved on this device
+            if (route.mapId && (!currentMat || currentMat.id !== route.mapId)) {
+                await openMat(route.mapId, true);
+            }
             // Routes saved before version 2 hold screen pixels: convert them as well as we can
             points = route.version === 2 ? route.points : route.points.map(toMap);
             mapWidthInput.value = route.mapWidth;
@@ -1093,6 +1413,12 @@
         // Initial calls
         resizeCanvas();
         displaySavedRoutes();
+        syncOfficialPicker();
+        (async () => {
+            let lastId = null;
+            try { lastId = localStorage.getItem('astrogenius_last_mat'); } catch (e) {}
+            if (!(lastId && await openMat(lastId))) displayMyMats();
+        })();
     </script>
 </body>
 
