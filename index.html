@@ -338,6 +338,7 @@
         <div class="logo-title-container">
             <img src="https://i.imgur.com/KNXbD9H.png" alt="AstroGenius Logo" id="SLRLogo">
             <h1>AstroGenius WRO Tool</h1>
+            <button type="button" id="agv2-badge" title="See what is new in version 2"><span class="agv2-spark" aria-hidden="true">&#10022;</span> <span class="agv2-long">New version 2</span><span class="agv2-short">New v2</span></button>
         </div>
         <div class="header-in" id="btn-container">
             <button class="group-btn active" id="btn-elementary">Map</button>
@@ -805,6 +806,17 @@
 
 <!-- Version 2 notice (AstroGenius WRO Tool) -->
 <style>
+    /* Glowing "New version 2" badge in the header */
+    #agv2-badge { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; margin-left: 14px; padding: 0 16px; border: none; border-radius: 999px; background: linear-gradient(135deg, #ffd54a, #f5b700 55%, #ff9f1a); color: #001738; font: 800 14px 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; letter-spacing: .01em; cursor: pointer; white-space: nowrap; vertical-align: middle; box-shadow: 0 0 0 2px rgba(255, 213, 74, .35), 0 0 18px 4px rgba(245, 183, 0, .55); animation: agv2-glow 2.2s ease-in-out infinite; overflow: hidden; }
+    #agv2-badge::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); transform: skewX(-20deg); animation: agv2-shine 3.2s ease-in-out infinite; }
+    #agv2-badge:hover { transform: translateY(-1px); }
+    #agv2-badge .agv2-spark { font-size: 15px; animation: agv2-spin 4s linear infinite; display: inline-block; }
+    @keyframes agv2-glow { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 213, 74, .35), 0 0 14px 2px rgba(245, 183, 0, .45); } 50% { box-shadow: 0 0 0 4px rgba(255, 213, 74, .5), 0 0 30px 8px rgba(245, 183, 0, .8); } }
+    @keyframes agv2-shine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+    @keyframes agv2-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #agv2-badge, #agv2-badge::after, #agv2-badge .agv2-spark { animation: none; } }
+    #agv2-badge .agv2-short { display: none; }
+    @media (max-width: 600px) { #agv2-badge { margin-left: 8px; padding: 0 12px; font-size: 12px; height: 30px; flex-shrink: 0; } #agv2-badge .agv2-long { display: none; } #agv2-badge .agv2-short { display: inline; } }
     #agv2 { position: fixed; inset: 0; z-index: 99999; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 10, 26, .72); font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
     #agv2.agv2-open { display: flex; }
     #agv2 .agv2-card { position: relative; width: min(620px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; padding: 26px; border-radius: 16px; background: #001738; color: #eaf0fa; border: 1px solid #1a3866; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7); box-sizing: border-box; }
@@ -859,6 +871,10 @@
             try { sessionStorage.setItem('agv2_seen', '1'); } catch (e) {}
         }
         box.querySelector('.agv2-close').addEventListener('click', close);
+        document.getElementById('agv2-badge').addEventListener('click', function () {
+            box.classList.add('agv2-open');
+            box.querySelector('.agv2-go').focus();
+        });
         box.querySelector('.agv2-stay').addEventListener('click', close);
         box.addEventListener('click', function (e) { if (e.target === box) close(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('agv2-open')) close(); });
