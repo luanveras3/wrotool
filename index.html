@@ -802,6 +802,74 @@
         displaySavedRoutes();
 
     </script>
+
+<!-- Aviso da versão 2 (AstroGenius WRO Tool) -->
+<style>
+    #agv2 { position: fixed; inset: 0; z-index: 99999; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 10, 26, .72); font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+    #agv2.agv2-open { display: flex; }
+    #agv2 .agv2-card { position: relative; width: min(620px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; padding: 26px; border-radius: 16px; background: #001738; color: #eaf0fa; border: 1px solid #1a3866; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7); box-sizing: border-box; }
+    #agv2 .agv2-card * { box-sizing: border-box; }
+    #agv2 img { width: 200px; aspect-ratio: 4 / 5; border-radius: 10px; display: block; background: #072450; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .6); }
+    #agv2 .agv2-kicker { margin: 0 0 4px; color: #f5b700; font-size: 13px; font-weight: 700; }
+    #agv2 h2 { margin: 0 0 10px; font-size: 28px; line-height: 1.1; font-weight: 800; color: #eaf0fa; }
+    #agv2 p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #b9c4d8; }
+    #agv2 ul { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.55; color: #eaf0fa; }
+    #agv2 .agv2-en { font-size: 13px; color: #8796b3; }
+    #agv2 .agv2-go { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border-radius: 8px; background: #f5b700; color: #001738; font-size: 15px; font-weight: 700; text-decoration: none; }
+    #agv2 .agv2-go:hover { background: #ffc61f; }
+    #agv2 .agv2-stay { display: block; width: 100%; margin-top: 8px; height: 38px; border: none; border-radius: 8px; background: transparent; color: #b9c4d8; font-size: 14px; cursor: pointer; }
+    #agv2 .agv2-stay:hover { background: #072450; color: #eaf0fa; }
+    #agv2 .agv2-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: none; border-radius: 8px; background: transparent; color: #8796b3; font-size: 22px; line-height: 1; cursor: pointer; }
+    #agv2 .agv2-close:hover { background: #072450; color: #eaf0fa; }
+    #agv2 :focus-visible { outline: 2px solid #f5b700; outline-offset: 2px; }
+    @media (max-width: 560px) {
+        #agv2 .agv2-card { grid-template-columns: 1fr; gap: 16px; padding: 22px 18px; }
+        #agv2 img { width: 150px; margin: 0 auto; }
+        #agv2 h2 { font-size: 24px; }
+    }
+</style>
+<div id="agv2" role="dialog" aria-modal="true" aria-labelledby="agv2-title">
+    <div class="agv2-card">
+        <button type="button" class="agv2-close" aria-label="Fechar">&times;</button>
+        <img src="https://luanveras3.github.io/wrotool-v2/promo/wro-tool-v2-instagram.jpg" alt="AstroGenius WRO Tool versão 2">
+        <div>
+            <p class="agv2-kicker">AstroGenius WRO Tool</p>
+            <h2 id="agv2-title">Chegou a versão 2</h2>
+            <p>Uma ferramenta nova, gratuita, feita pela equipe AstroGenius:</p>
+            <ul>
+                <li>Tapetes oficiais da WRO, salvos no aparelho</li>
+                <li>Ré, observações para as garras e valores exatos</li>
+                <li>Exporta a rota para blocos do Pybricks</li>
+                <li>Funciona offline e no celular</li>
+            </ul>
+            <a class="agv2-go" href="https://luanveras3.github.io/wrotool-v2/">Abrir a versão 2</a>
+            <button type="button" class="agv2-stay">Continuar na versão antiga</button>
+            <p class="agv2-en">Version 2 is out: official WRO mats, reverse moves, Pybricks export and offline use.</p>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        // Shows once per browser session, so it does not get in the way of people who stay
+        var box = document.getElementById('agv2');
+        var seen = false;
+        try { seen = sessionStorage.getItem('agv2_seen') === '1'; } catch (e) {}
+        function close() {
+            box.classList.remove('agv2-open');
+            try { sessionStorage.setItem('agv2_seen', '1'); } catch (e) {}
+        }
+        box.querySelector('.agv2-close').addEventListener('click', close);
+        box.querySelector('.agv2-stay').addEventListener('click', close);
+        box.addEventListener('click', function (e) { if (e.target === box) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('agv2-open')) close(); });
+        if (!seen) {
+            setTimeout(function () {
+                box.classList.add('agv2-open');
+                box.querySelector('.agv2-go').focus();
+            }, 500);
+        }
+    })();
+</script>
 </body>
 
 </html>
