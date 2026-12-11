@@ -879,34 +879,76 @@
             mapImage.src = src;
         }
 
+        const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        // Largest side of the rendered map. Phones (iOS especially) refuse very large
+        // canvases, and official WRO mats are full-size PDFs.
+        const MAX_MAP_PX = 4096;
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = () => reject(new Error('Could not load ' + src));
+                document.head.appendChild(s);
+            });
+        }
+
+        // Runs PDF.js on the main thread. Used when the browser blocks the separate worker.
+        let mainThreadWorker = null;
+        function useMainThreadPdf() {
+            if (!mainThreadWorker) mainThreadWorker = loadScript(PDFJS_WORKER);
+            return mainThreadWorker;
+        }
+
+        async function renderPdfFirstPage(bytes) {
+            if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+
+            let pdf;
+            try {
+                pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            } catch (err) {
+                console.warn('PDF worker failed, retrying on the main thread:', err);
+                await useMainThreadPdf();
+                pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            }
+
+            const page = await pdf.getPage(1);
+            const base = page.getViewport({ scale: 1 });
+            const scale = Math.min(2, MAX_MAP_PX / Math.max(base.width, base.height));
+            const viewport = page.getViewport({ scale });
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = Math.floor(viewport.width);
+            tempCanvas.height = Math.floor(viewport.height);
+            const tctx = tempCanvas.getContext('2d');
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            await page.render({ canvasContext: tctx, viewport }).promise;
+            return tempCanvas.toDataURL('image/jpeg', 0.92);
+        }
+
         mapUploadInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             resetMap();
 
-            if (file.type === "application/pdf" && window.pdfjsLib) {
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+
+            if (isPdf) {
                 fileNameSpan.textContent = `Loading ${file.name}...`;
-                const fileReader = new FileReader();
-                fileReader.onload = function() {
-                    const typedarray = new Uint8Array(this.result);
-                    pdfjsLib.getDocument(typedarray).promise.then(pdf => pdf.getPage(1))
-                    .then(page => {
-                        const viewport = page.getViewport({ scale: 2.0 });
-                        const tempCanvas = document.createElement('canvas');
-                        tempCanvas.height = viewport.height;
-                        tempCanvas.width = viewport.width;
-                        const renderContext = { canvasContext: tempCanvas.getContext('2d'), viewport: viewport };
-                        return page.render(renderContext).promise.then(() => tempCanvas);
-                    }).then(tempCanvas => {
-                        showMap(tempCanvas.toDataURL('image/png'));
+                file.arrayBuffer()
+                    .then(buffer => renderPdfFirstPage(new Uint8Array(buffer)))
+                    .then(dataUrl => {
+                        showMap(dataUrl);
                         fileNameSpan.textContent = file.name;
-                    }).catch(err => {
+                    })
+                    .catch(err => {
                         console.error('Error rendering PDF:', err);
                         fileNameSpan.textContent = 'Could not read this PDF. Try exporting the map as PNG.';
                     });
-                };
-                fileReader.readAsArrayBuffer(file);
-            } else if (file.type.startsWith('image/')) {
+            } else if (isImage) {
                 showMap(URL.createObjectURL(file));
                 fileNameSpan.textContent = file.name;
             } else {
