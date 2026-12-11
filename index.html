@@ -646,6 +646,19 @@
             return realMapWidthMm / getMapRect().w;
         }
 
+        // Route points are stored relative to the map image, not the screen:
+        // u = 0..1 across the map width, v = distance down, in map widths.
+        // This keeps the route on the same spot of the mat after a resize,
+        // a phone rotation, or when a saved route is opened on another device.
+        function toMap(px) {
+            const r = getMapRect();
+            return { u: (px.x - r.x) / r.w, v: (px.y - r.y) / r.w };
+        }
+        function toPx(pt) {
+            const r = getMapRect();
+            return { x: r.x + pt.u * r.w, y: r.y + pt.v * r.w };
+        }
+
         function formatDistance(distanceMm) {
             if (calculationModeSelect.value === 'rotations') {
                 const wheelDiameter = parseFloat(wheelDiameterInput.value) || 1;
@@ -675,6 +688,7 @@
 
         // --- ROUTE PLAN ---
         function updateActionList() {
+            const P = points.map(toPx);
             const saveRouteBtn = document.getElementById('save-route-btn');
             const totalValue = document.getElementById('total-value');
             const totalUnit = document.getElementById('total-unit');
@@ -684,8 +698,8 @@
             const scale = getScale();
             scaleInfoEl.textContent = cssWidth ? `${scale.toFixed(2)} mm/px` : '–';
 
-            if (points.length < 2) {
-                const msg = points.length === 1 ? 'Click a second point' : 'Click on the map to start';
+            if (P.length < 2) {
+                const msg = P.length === 1 ? 'Click a second point' : 'Click on the map to start';
                 actionList.innerHTML = `<li class="empty">${msg}</li>`;
                 saveRouteBtn.disabled = true;
                 const zero = formatDistance(0);
@@ -699,14 +713,14 @@
             let stepCounter = 1;
             let totalMm = 0;
 
-            for (let i = 0; i < points.length - 1; i++) {
-                const p1 = points[i];
-                const p2 = points[i + 1];
+            for (let i = 0; i < P.length - 1; i++) {
+                const p1 = P[i];
+                const p2 = P[i + 1];
                 const distanceMm = Math.hypot(p2.x - p1.x, p2.y - p1.y) * scale;
                 totalMm += distanceMm;
 
                 if (i > 0) {
-                    const angleDeg = segmentAngle(points[i - 1], p1, p2);
+                    const angleDeg = segmentAngle(P[i - 1], p1, p2);
                     const dir = angleDeg >= 0 ? 'right' : 'left';
                     const liTurn = document.createElement('li');
                     liTurn.className = 'step-turn';
@@ -733,24 +747,25 @@
 
         // --- CANVAS DRAWING ---
         function draw() {
+            const P = points.map(toPx);
             ctx.clearRect(0, 0, cssWidth, cssHeight);
             updateActionList();
 
-            if (points.length < 1) return;
+            if (P.length < 1) return;
 
             // Segments
-            for (let i = 0; i < points.length - 1; i++) {
-                drawSegment(points[i], points[i + 1], false);
+            for (let i = 0; i < P.length - 1; i++) {
+                drawSegment(P[i], P[i + 1], false);
             }
             // Live preview
             if (mousePos) {
-                drawSegment(points[points.length - 1], mousePos, true);
+                drawSegment(P[P.length - 1], mousePos, true);
             }
 
             // Points (start, waypoints, current robot position)
-            points.forEach((p, i) => {
+            P.forEach((p, i) => {
                 const isStart = i === 0;
-                const isLast = i === points.length - 1;
+                const isLast = i === P.length - 1;
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, isLast ? 9 : 6, 0, Math.PI * 2);
                 ctx.fillStyle = isStart ? '#ffffff' : (isLast ? GOLD : NAVY);
@@ -762,12 +777,12 @@
             });
 
             // Labels on top of everything
-            for (let i = 0; i < points.length - 1; i++) {
-                drawLabel(points[i], points[i + 1], i > 0 ? points[i - 1] : null, false);
+            for (let i = 0; i < P.length - 1; i++) {
+                drawLabel(P[i], P[i + 1], i > 0 ? P[i - 1] : null, false);
             }
             if (mousePos) {
-                const n = points.length;
-                drawLabel(points[n - 1], mousePos, n > 1 ? points[n - 2] : null, true);
+                const n = P.length;
+                drawLabel(P[n - 1], mousePos, n > 1 ? P[n - 2] : null, true);
             }
         }
 
@@ -840,7 +855,7 @@
         }
 
         canvas.addEventListener('click', (e) => {
-            points.push(canvasPos(e));
+            points.push(toMap(canvasPos(e)));
             draw();
         });
 
@@ -1016,6 +1031,7 @@
             const routes = getSavedRoutes();
             routes.push({
                 name: `Route ${new Date().toLocaleString('en-US')}`,
+                version: 2,
                 points: points,
                 mapWidth: mapWidthInput.value,
                 wheelDiameter: wheelDiameterInput.value,
@@ -1028,7 +1044,8 @@
         function loadRoute(index) {
             const route = getSavedRoutes()[index];
             if (!route) return;
-            points = route.points;
+            // Routes saved before version 2 hold screen pixels: convert them as well as we can
+            points = route.version === 2 ? route.points : route.points.map(toMap);
             mapWidthInput.value = route.mapWidth;
             wheelDiameterInput.value = route.wheelDiameter;
             calculationModeSelect.value = route.calculationMode;
@@ -1049,6 +1066,7 @@
         wheelDiameterInput.addEventListener('input', draw);
         mapWidthInput.addEventListener('input', draw);
         window.addEventListener('resize', resizeCanvas);
+        if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(mapContainer);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
         // Initial calls
