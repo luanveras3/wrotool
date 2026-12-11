@@ -142,11 +142,18 @@
 
         .btn-ghost { background: transparent; }
 
-        #map-upload {
+        /* Visually hidden but still a real, focusable file input */
+        .file-input {
             position: absolute;
             width: 1px; height: 1px;
-            opacity: 0;
-            pointer-events: none;
+            margin: -1px; padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            border: 0;
+        }
+        .file-input:focus-visible + .btn {
+            outline: 2px solid var(--star);
+            outline-offset: 2px;
         }
 
         /* ---------- Layout ---------- */
@@ -487,11 +494,11 @@
             <small>Route planner for the WRO field mat</small>
         </div>
         <div class="topbar-actions">
-            <input type="file" id="map-upload" accept="image/*,.pdf">
-            <button class="btn btn-primary" type="button" onclick="document.getElementById('map-upload').click()">
+            <input type="file" id="map-upload" class="file-input" accept="image/*,.pdf,application/pdf">
+            <label class="btn btn-primary" for="map-upload">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
                 <span class="btn-label">Load map</span>
-            </button>
+            </label>
             <button class="btn btn-ghost" type="button" onclick="resetMap()" title="Clear the route on the map">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
                 <span class="btn-label">Clear route</span>
@@ -511,7 +518,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>
                         <h2>Load your field map</h2>
                         <p>Use the official mat as an image or PDF, then click on it to draw the robot's route.</p>
-                        <button class="btn btn-primary" type="button" onclick="document.getElementById('map-upload').click()">Load map</button>
+                        <label class="btn btn-primary" for="map-upload">Load map</label>
                     </div>
                 </div>
             </div>
