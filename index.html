@@ -1,33 +1,38 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <title>AstroGenius WRO Tool</title>
 
-    <meta name="description" content="AstroGenius WRO Tool: planeje rotas no tapete da WRO e obtenha distâncias e ângulos para o seu robô.">
-    <meta name="keywords" content="WRO,World Robot Olympiad,AstroGenius,robótica,RoboMission,Pybricks,distância,rota,mapa">
+    <meta name="description" content="AstroGenius WRO Tool: plan routes on the WRO field mat and get the distances and turn angles for your robot.">
+    <meta name="keywords" content="WRO,World Robot Olympiad,AstroGenius,robotics,RoboMission,Pybricks,distance,route,map">
     <meta name="author" content="Luan Veras - AstroGenius Robotics Team">
     <meta property="og:title" content="AstroGenius WRO Tool">
     <meta property="og:type" content="website">
-    <meta property="og:description" content="Planeje rotas no tapete da WRO e obtenha distâncias e ângulos para o seu robô.">
+    <meta property="og:description" content="Plan routes on the WRO field mat and get the distances and turn angles for your robot.">
     <meta property="og:site_name" content="AstroGenius Robotics Team">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="data:image/png;base64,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">
-    <!-- Adicionando a biblioteca PDF.js -->
+    <!-- PDF.js library (renders PDF maps) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 
-    <!-- Os estilos CSS que estavam em arquivos externos agora estão incluídos aqui -->
+    <!-- Styles -->
     <style>
         :root {
-            --primary-color: #f3f4f6;      /* Fundo claro */
-            --secondary-color: #ffffff;   /* Cor dos painéis e cabeçalho */
-            --accent-color: #e74c3c;       /* Cor de destaque (vermelho) */
-            --light-gray: #d1d5db;     /* Cinza claro para bordas */
-            --dark-gray: #9ca3af;      /* Cinza mais escuro para hover */
-            --font-color: #1f2937;         /* Cor da fonte escura */
-            --font-color-light: #ffffff; /* Cor da fonte clara (para botões com fundo escuro) */
+            /* AstroGenius palette: navy from the team logo + star gold */
+            --navy: #001738;               /* Team navy (logo) */
+            --navy-light: #0b2c5c;         /* Navy hover */
+            --gold: #f5b700;               /* Accent gold (logo stars) */
+            --gold-dark: #d99e00;          /* Gold hover */
+            --primary-color: #eef1f6;      /* Page background */
+            --secondary-color: #ffffff;    /* Panels */
+            --accent-color: var(--navy);   /* Main accent */
+            --light-gray: #d5dbe5;         /* Borders */
+            --dark-gray: #8a94a6;          /* Muted text */
+            --font-color: #0f1c2e;         /* Dark text */
+            --font-color-light: #ffffff;   /* Light text */
             --border-radius: 8px;
         }
 
@@ -48,11 +53,11 @@
         }
 
         header {
-            background-color: var(--secondary-color);
+            background-color: var(--navy);
             padding: 10px 20px;
             justify-content: space-between;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-            border-bottom: 1px solid var(--light-gray);
+            box-shadow: 0 2px 8px rgba(0, 23, 56, 0.35);
+            border-bottom: 4px solid var(--gold);
         }
 
         .logo-title-container {
@@ -64,17 +69,22 @@
         .logo-title-container h1 {
             font-size: 22px;
             margin: 0;
-            color: var(--font-color);
+            color: var(--font-color-light);
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
         #astrogenius-logo {
             height: 64px;
+            border-radius: 50%;
+            background: #ffffff;
+            padding: 2px;
         }
 
         .group-btn {
-            background-color: var(--secondary-color);
-            color: var(--font-color);
-            border: 2px solid var(--light-gray);
+            background-color: transparent;
+            color: var(--font-color-light);
+            border: 2px solid rgba(255, 255, 255, 0.35);
             padding: 10px 20px;
             margin: 0 5px;
             cursor: pointer;
@@ -86,9 +96,9 @@
 
         .group-btn.active,
         .group-btn:hover {
-            background-color: var(--accent-color);
-            color: var(--font-color-light);
-            border-color: var(--accent-color);
+            background-color: var(--gold);
+            color: var(--navy);
+            border-color: var(--gold);
             transform: translateY(-2px);
         }
 
@@ -152,8 +162,9 @@
             background-color: var(--secondary-color);
             padding: 20px;
             border-radius: var(--border-radius);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 8px rgba(0, 23, 56, 0.08);
             border: 1px solid var(--light-gray);
+            border-top: 3px solid var(--navy);
         }
 
         #calculation-settings label, #wheel-setting label, #map-settings label, #map-upload-section label, #action-list-section h3, #saved-routes-section h3 {
@@ -170,6 +181,7 @@
             color: var(--font-color);
             border: 1px solid var(--light-gray);
             border-radius: var(--border-radius);
+            box-sizing: border-box;
         }
 
         #map-actions button {
@@ -185,7 +197,7 @@
             transition: background-color 0.2s, transform 0.2s;
         }
         #map-actions button:hover {
-            background-color: #c0392b;
+            background-color: var(--navy-light);
             transform: translateY(-2px);
         }
 
@@ -196,7 +208,7 @@
         }
         
         #map-upload-section input[type="file"]::file-selector-button {
-            background-color: #3b82f6;
+            background-color: var(--navy);
             color: var(--font-color-light);
             border: none;
             padding: 10px 15px;
@@ -207,7 +219,7 @@
         }
 
         #map-upload-section input[type="file"]::file-selector-button:hover {
-            background-color: #2563eb;
+            background-color: var(--navy-light);
         }
 
         #file-name {
@@ -225,6 +237,8 @@
             border-bottom: 1px solid var(--light-gray);
             padding-bottom: 10px;
             text-align: center;
+            color: var(--navy);
+            border-bottom: 2px solid var(--gold);
         }
 
         #action-list, #saved-routes-list {
@@ -249,7 +263,7 @@
         
         #lineX, #lineY {
             position: fixed;
-            background-color: rgba(231, 76, 60, 0.7);
+            background-color: rgba(245, 183, 0, 0.8);
             display: none;
             pointer-events: none;
         }
@@ -260,13 +274,13 @@
             position: fixed;
             width: 30px;
             height: 30px;
-            background-color: rgba(46, 204, 113, 0.8);
-            border: 2px solid white;
+            background-color: rgba(245, 183, 0, 0.9);
+            border: 3px solid var(--navy);
             border-radius: 50%;
             transform: translate(-50%, -50%);
             display: none;
             pointer-events: none;
-            box-shadow: 0 0 10px rgba(46, 204, 113, 1);
+            box-shadow: 0 0 10px rgba(245, 183, 0, 1);
         }
         
         #saved-routes-list {
@@ -280,7 +294,7 @@
         }
 
         #saved-routes-list .load-route-btn {
-            background-color: #27ae60;
+            background-color: var(--navy);
             color: white;
             border: none;
             padding: 4px 8px;
@@ -290,7 +304,7 @@
             margin-left: 10px;
         }
         #saved-routes-list .load-route-btn:hover {
-            background-color: #229954;
+            background-color: var(--navy-light);
         }
 
         .route-actions {
@@ -311,11 +325,11 @@
         }
 
         #save-route-btn {
-            background-color: #2980b9;
-            color: white;
+            background-color: var(--gold);
+            color: var(--navy);
         }
         #save-route-btn:hover {
-            background-color: #2471a3;
+            background-color: var(--gold-dark);
         }
         #save-route-btn:disabled {
             background-color: #9ca3af;
@@ -323,11 +337,13 @@
             opacity: 0.7;
         }
         #delete-all-routes-btn {
-            background-color: var(--accent-color);
-            color: white;
+            background-color: #ffffff;
+            color: #c0392b;
+            border: 2px solid #c0392b !important;
         }
         #delete-all-routes-btn:hover {
             background-color: #c0392b;
+            color: #ffffff;
         }
 
     </style>
@@ -353,64 +369,64 @@
         </div>
 
         <div id="center-bar">
-             <!-- Seção da lista de ações -->
+             <!-- Route plan (action list) -->
             <div id="action-list-section">
-                <h3>Plano de Rota</h3>
+                <h3>Route Plan</h3>
                 <ul id="action-list">
-                    <li>Clique no mapa para começar</li>
+                    <li>Click on the map to start</li>
                 </ul>
             </div>
-             <!-- Seletor de modo de cálculo -->
+             <!-- Calculation mode selector -->
             <div id="calculation-settings">
-                <label for="calculation-mode">Modo de Cálculo</label>
+                <label for="calculation-mode">Calculation Mode</label>
                 <select id="calculation-mode">
-                    <option value="distance">Distância (mm)</option>
-                    <option value="rotations">Rotações</option>
+                    <option value="distance">Distance (mm)</option>
+                    <option value="rotations">Rotations</option>
                 </select>
             </div>
             <div id="wheel-setting">
-                <label for="Wheel-Diameter">Diâmetro da Roda (mm)</label>
+                <label for="Wheel-Diameter">Wheel Diameter (mm)</label>
                 <input type="text" id="Wheel-Diameter" value="62.4">
             </div>
             <div id="map-settings">
-                <label for="map-width">Largura Real do Mapa (mm)</label>
+                <label for="map-width">Real Map Width (mm)</label>
                 <input type="text" id="map-width" value="2362">
             </div>
             <div id="map-actions">
-                <button onclick="resetMap()">Resetar Mapa</button>
+                <button onclick="resetMap()">Reset Map</button>
             </div>
-             <!-- Seção para upload de mapa -->
+             <!-- Map upload -->
             <div id="map-upload-section">
-                <label for="map-upload">Carregar Mapa</label>
+                <label for="map-upload">Load Map</label>
                 <input type="file" id="map-upload" accept="image/*,.pdf">
-                <span id="file-name">Nenhum arquivo selecionado</span>
+                <span id="file-name">No file selected</span>
             </div>
-             <!-- Nova seção para rotas salvas -->
+             <!-- Saved routes -->
             <div id="saved-routes-section">
-                <h3>Rotas Salvas</h3>
+                <h3>Saved Routes</h3>
                 <ul id="saved-routes-list">
-                    <li>Nenhuma rota salva.</li>
+                    <li>No saved routes.</li>
                 </ul>
                 <div class="route-actions">
-                    <button id="save-route-btn">Salvar Rota Atual</button>
-                    <button id="delete-all-routes-btn">Excluir Todas</button>
+                    <button id="save-route-btn">Save Current Route</button>
+                    <button id="delete-all-routes-btn">Delete All</button>
                 </div>
             </div>
         </div>
     </div>
     
-    <!-- Estes elementos são controlados pelo JavaScript para a mira e o marcador do robô -->
+    <!-- Crosshair and robot marker (controlled by JavaScript) -->
     <div id="lineX"></div>
     <div id="lineY"></div>
     <div id="robot"></div>
 
     <script>
-        // Configura o "worker" para a biblioteca PDF.js
+        // Configure the PDF.js worker
         if (window.pdfjsLib) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js`;
         }
         
-        // --- LÓGICA DE TROCA DE MAPA ---
+        // --- MAP SWITCHING ---
         const mapButtons = document.querySelectorAll('.group-btn');
         const maps = document.querySelectorAll('.map');
 
@@ -425,11 +441,11 @@
                     map.classList.toggle('active', map.id === targetId);
                 });
                 
-                resetMap(); // Reseta o mapa ao trocar
+                resetMap(); // Reset the route when switching maps
             });
         });
 
-        // --- LÓGICA DE DESENHO E DISTÂNCIA NO CANVAS ---
+        // --- CANVAS DRAWING AND DISTANCES ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         const mapContainer = document.getElementById('map-container');
@@ -456,9 +472,9 @@
              actionList.innerHTML = '';
 
              if (points.length < 2) {
-                 actionList.innerHTML = '<li>Clique no mapa para começar</li>';
+                 actionList.innerHTML = '<li>Click on the map to start</li>';
                  if(points.length === 1) {
-                    actionList.innerHTML = '<li>Clique em um segundo ponto</li>';
+                    actionList.innerHTML = '<li>Click a second point</li>';
                  }
                  saveRouteBtn.disabled = true;
                  return;
@@ -486,7 +502,7 @@
                     const angleDeg = angleDiffRad * (180 / Math.PI);
                     
                     const liTurn = document.createElement('li');
-                    liTurn.textContent = `${stepCounter++}. Virar ${angleDeg.toFixed(1)}°`;
+                    liTurn.textContent = `${stepCounter++}. Turn ${angleDeg.toFixed(1)}°`;
                     actionList.appendChild(liTurn);
                 }
                 
@@ -496,14 +512,14 @@
                     const circumference = wheelDiameter * Math.PI;
                     const rotations = distanceMm / circumference;
                     displayValue = rotations.toFixed(2);
-                    unit = 'rotações';
+                    unit = 'rotations';
                 } else {
                     displayValue = distanceMm.toFixed(1);
                     unit = 'mm';
                 }
 
                 const liMove = document.createElement('li');
-                liMove.textContent = `${stepCounter++}. Andar ${displayValue} ${unit}`;
+                liMove.textContent = `${stepCounter++}. Move ${displayValue} ${unit}`;
                 actionList.appendChild(liMove);
              }
         }
@@ -514,15 +530,15 @@
 
             if (points.length < 1) return;
 
-            // Desenha os pontos
+            // Draw the points
             points.forEach(p => {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-                ctx.fillStyle = '#e74c3c';
+                ctx.fillStyle = '#001738';
                 ctx.fill();
             });
 
-            // Desenha linhas, distâncias e ângulos
+            // Draw segments, distances and angles
             if (points.length > 1) {
                 for(let i = 0; i < points.length -1; i++) {
                     const p0 = i > 0 ? points[i - 1] : null;
@@ -530,16 +546,16 @@
                 }
             }
 
-            // Desenha a pré-visualização em tempo real
+            // Draw the live preview
             if (mousePos && points.length > 0) {
                 const lastPoint = points[points.length - 1];
                 const secondLastPoint = points.length > 1 ? points[points.length - 2] : null;
                 drawSegmentAndLabel(lastPoint, mousePos, secondLastPoint, true);
 
-                // Desenha linhas de eixo de pré-visualização
+                // Draw the preview crosshair
                 ctx.save();
                 ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(231, 76, 60, 0.6)';
+                ctx.strokeStyle = 'rgba(245, 183, 0, 0.8)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(0, mousePos.y);
@@ -557,16 +573,16 @@
             const realMapWidthMm = parseFloat(mapWidthInput.value) || 2362;
             const scale = realMapWidthMm / canvas.width;
 
-            // Desenha a linha
+            // Draw the line
             ctx.save();
             ctx.beginPath();
             if (isPreview) {
                 ctx.setLineDash([5, 5]);
-                ctx.strokeStyle = '#e74c3c';
+                ctx.strokeStyle = '#d99e00';
             } else {
-                ctx.strokeStyle = '#2c3e50';
+                ctx.strokeStyle = '#001738';
             }
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 3;
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
@@ -576,10 +592,10 @@
             const distanceMm = distancePx * scale;
             
             let angleDeg;
-            if (!prevPoint) { // Primeiro segmento
+            if (!prevPoint) { // First segment
                 const angleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
                 angleDeg = angleRad * (180 / Math.PI);
-            } else { // Segmentos subsequentes
+            } else { // Following segments
                 const prevAngleRad = Math.atan2(p1.y - prevPoint.y, p1.x - prevPoint.x);
                 const currentAngleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
                 let angleDiffRad = currentAngleRad - prevAngleRad;
@@ -594,7 +610,7 @@
                 const circumference = wheelDiameter * Math.PI;
                 const rotations = distanceMm / circumference;
                 displayValue = rotations.toFixed(2);
-                unit = 'rotações';
+                unit = 'rotations';
             } else {
                 displayValue = distanceMm.toFixed(1);
                 unit = 'mm';
@@ -618,10 +634,10 @@
             }
             ctx.rotate(angleForTextRotation);
             
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fillStyle = 'rgba(0, 23, 56, 0.88)';
             ctx.fillRect(-textWidth / 2 - 5, -textHeight / 2 - 5, textWidth + 10, textHeight + 10);
             
-            ctx.fillStyle = '#2c3e50';
+            ctx.fillStyle = '#f5b700';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(text, 0, 0);
@@ -666,7 +682,7 @@
             draw();
         });
 
-        // --- LÓGICA DE UPLOAD DE MAPA ---
+        // --- MAP UPLOAD ---
         const mapUploadInput = document.getElementById('map-upload');
         const fileNameSpan = document.getElementById('file-name');
 
@@ -678,7 +694,7 @@
             resetMap();
 
             if (file.type === "application/pdf" && window.pdfjsLib) {
-                fileNameSpan.textContent = `Carregando ${file.name}...`;
+                fileNameSpan.textContent = `Loading ${file.name}...`;
                 const fileReader = new FileReader();
                 fileReader.onload = function() {
                     const typedarray = new Uint8Array(this.result);
@@ -694,8 +710,8 @@
                         activeMapImage.src = tempCanvas.toDataURL('image/png');
                         fileNameSpan.textContent = file.name;
                     }).catch(err => {
-                        console.error('Erro ao renderizar PDF:', err);
-                        fileNameSpan.textContent = 'Erro ao carregar PDF.';
+                        console.error('Error rendering PDF:', err);
+                        fileNameSpan.textContent = 'Error loading PDF.';
                     });
                 };
                 fileReader.readAsArrayBuffer(file);
@@ -703,11 +719,11 @@
                 activeMapImage.src = URL.createObjectURL(file);
                 fileNameSpan.textContent = file.name;
             } else {
-                fileNameSpan.textContent = 'Tipo de arquivo não suportado.';
+                fileNameSpan.textContent = 'Unsupported file type.';
             }
         });
         
-        // --- LÓGICA DE GERENCIAMENTO DE ROTAS (SALVAR/CARREGAR/EXCLUIR) ---
+        // --- ROUTE MANAGEMENT (SAVE/LOAD/DELETE) ---
         const saveRouteBtn = document.getElementById('save-route-btn');
         const deleteAllRoutesBtn = document.getElementById('delete-all-routes-btn');
         const savedRoutesList = document.getElementById('saved-routes-list');
@@ -725,7 +741,7 @@
             savedRoutesList.innerHTML = '';
 
             if (routes.length === 0) {
-                savedRoutesList.innerHTML = '<li>Nenhuma rota salva.</li>';
+                savedRoutesList.innerHTML = '<li>No saved routes.</li>';
                 return;
             }
 
@@ -736,7 +752,7 @@
                 li.appendChild(span);
 
                 const loadBtn = document.createElement('button');
-                loadBtn.textContent = 'Carregar';
+                loadBtn.textContent = 'Load';
                 loadBtn.className = 'load-route-btn';
                 loadBtn.onclick = () => loadRoute(index);
                 li.appendChild(loadBtn);
@@ -749,7 +765,7 @@
             if (points.length < 2) return;
             const routes = getSavedRoutes();
             const newRoute = {
-                name: `Rota ${new Date().toLocaleString('pt-BR')}`,
+                name: `Route ${new Date().toLocaleString('en-US')}`,
                 points: points,
                 mapWidth: mapWidthInput.value,
                 wheelDiameter: wheelDiameterInput.value,
@@ -791,13 +807,13 @@
         deleteAllRoutesBtn.addEventListener('click', deleteAllSavedRoutes);
 
 
-        // --- CONFIGURAÇÃO INICIAL E LISTENERS ---
+        // --- INITIAL SETUP AND LISTENERS ---
         calculationModeSelect.addEventListener('change', draw);
         wheelDiameterInput.addEventListener('input', draw);
         mapWidthInput.addEventListener('input', draw);
         window.addEventListener('resize', resizeCanvas);
         
-        // Chamadas iniciais
+        // Initial calls
         resizeCanvas();
         displaySavedRoutes();
 
